@@ -134,7 +134,7 @@ let oldRemove=remove;remove=function(id){oldRemove(id);if(editingId===id&&!all()
 (function(){
 const keys=['ogawa_reports','ogawa_sites_v1'], cfg='ogawa_drive_client', filename='ogawa-nippo-backup.json';
 let token='',fileId='',ready=false,busy=false,last='',timer=null;
-const panel=document.createElement('details');panel.style.cssText='background:white;color:#172a32;padding:12px;margin:10px;border-radius:8px';
+const panel=document.createElement('details');panel.id='personalCloudPanel';panel.style.cssText='background:white;color:#172a32;padding:12px;margin:10px;border-radius:8px';
 panel.innerHTML='<summary>個人クラウド保存（Google Drive）</summary><label>Google OAuth クライアントID（初回設定）</label><input id="driveClient" placeholder="...apps.googleusercontent.com"><button id="driveConnect" type="button">Google接続</button><button id="driveSave" type="button">クラウド保存</button><button id="driveRestore" type="button">クラウド復元</button><button id="driveDisconnect" type="button">接続解除</button><p id="driveStatus" role="status">未接続</p><small>接続中は変更を自動保存します。再起動後は再接続してください。復元すると端末の日報が置き換わります。</small>';
 document.querySelector('header').after(panel);
 const q=id=>document.getElementById(id),status=s=>q('driveStatus').textContent=s;
@@ -156,4 +156,4 @@ const s=document.createElement('script');s.src='https://accounts.google.com/gsi/
 #previewContent .week-original td.geology,#print .week-original td.geology{position:relative!important}
 #previewContent .week-original td.geology>div,#print .week-original td.geology>div{font-size:0.8em;line-height:1.1;overflow-wrap:anywhere}
 #previewContent .week-original td.geology>.geo-fit,#print .week-original td.geology>.geo-fit{position:absolute;inset:1px;overflow:hidden;border:0!important;padding:1px!important}
-</style><script>(function(){let old=weekPrint;weekPrint=function(){old();let t=el('printTable');t.querySelectorAll('td.geology').forEach(cell=>{let box=document.createElement('div');box.className='geo-fit';while(cell.firstChild)box.append(cell.firstChild);cell.append(box);});};})();</script></body></html>
+</style><script>(function(){let old=weekPrint;weekPrint=function(){old();let t=el('printTable');t.querySelectorAll('td.geology').forEach(cell=>{let box=document.createElement('div');box.className='geo-fit';while(cell.firstChild)box.append(cell.firstChild);cell.append(box);});};})();</script><style>@media print{#personalCloudPanel{display:none!important}}</style></body></html>
