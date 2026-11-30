@@ -188,4 +188,10 @@ preview=function(mode){previewPaper=mode;return originalPreview(mode)};
 const button=document.querySelector('#preview button[onclick="window.print()"]');
 if(button)button.onclick=function(){printSpecial(previewPaper)};
 })();
-</script></body></html>
+</script><style id="weekly-print-center">
+@media print {
+ body:has(#print .week-original) { margin:0!important; padding:0!important; position:relative!important; min-height:0!important; height:166mm!important; width:241mm!important; }
+ body:has(#print .week-original) #preview { display:none!important; }
+ #print:has(.week-original) { position:absolute!important; left:50%!important; top:50%!important; transform:translate(-50%,-50%)!important; margin:0!important; }
+}
+</style></body></html>
