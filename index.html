@@ -180,7 +180,7 @@ prepare=function(mode){
  const paper=document.getElementById('paper');
  // Keep the active page rule last, after all legacy print styles.
  document.head.appendChild(paper);
- paper.textContent=mode==='weekly'?'@page { size: 257mm 182mm; margin: 28mm 22.5mm 8mm 22.5mm; }':'@page { size: 297mm 210mm; margin: 8mm; }';
+ paper.textContent=mode==='weekly'?'@page { size: 257mm 182mm; margin: 6mm 8mm 6mm 8mm; }':'@page { size: 297mm 210mm; margin: 8mm; }';
 };
 let previewPaper='daily';
 const originalPreview=preview;
@@ -192,9 +192,9 @@ if(button)button.onclick=function(){printSpecial(previewPaper)};
 @media print {
  html:has(#print .week-original),body:has(#print .week-original){margin:0!important;padding:0!important;width:auto!important;height:auto!important;display:block!important;}
  body:has(#print .week-original)>:not(#print){display:none!important;}
- #print:has(.week-original){display:block!important;position:static!important;transform:none!important;zoom:1!important;width:212mm!important;margin:0!important;padding:0!important;box-sizing:border-box!important;}
- #print .week-original{width:100%!important;height:119mm!important;}
- #print .week-original tr{height:calc(var(--rh, 5mm) * .75)!important;}
- #print .week-original .pm{height:32mm!important;}
+ #print:has(.week-original){display:block!important;position:static!important;transform:none!important;zoom:1!important;width:241mm!important;margin:0!important;padding:0!important;box-sizing:border-box!important;}
+ #print .week-original{width:100%!important;height:157mm!important;}
+ #print .week-original tr{height:calc(var(--rh, 5mm) * .96)!important;}
+ #print .week-original .pm{height:44mm!important;}
 }
 </style></body></html>
