@@ -172,4 +172,20 @@ q('icloudSave').onclick=async()=>{try{const name='ogawa-nippo-'+new Date().toISO
 q('icloudRestore').onclick=()=>q('icloudFile').click();
 q('icloudFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.version!==1||!keys.every(k=>Array.isArray(d.data?.[k])&&d.data[k].every(x=>x&&typeof x==='object'&&!Array.isArray(x))))throw Error('バックアップ形式が不正です');if(!confirm('日報 '+d.data.ogawa_reports.length+' 件を復元します。端末の現在のデータは置き換わります。よろしいですか？'))return;const old=snapshot();localStorage.setItem('ogawa_before_cloud_restore',old);try{keys.forEach(k=>localStorage.setItem(k,JSON.stringify(d.data[k])))}catch(err){const previous=JSON.parse(old);keys.forEach(k=>localStorage.setItem(k,JSON.stringify(previous.data[k])));throw err}localStorage.setItem('ogawa_drive_reconnect','off');localStorage.removeItem('ogawa_drive_trusted_file');localStorage.removeItem('ogawa_drive_last_snapshot');location.reload()}catch(err){status('復元失敗：'+err.message)}};
 })();
+</script><script>
+(function(){
+const originalPrepare=prepare;
+prepare=function(mode){
+ originalPrepare(mode);
+ const paper=document.getElementById('paper');
+ // Keep the active page rule last, after all legacy print styles.
+ document.head.appendChild(paper);
+ paper.textContent='@page { size: '+(mode==='weekly'?'257mm 182mm':'297mm 210mm')+'; margin: 8mm; }';
+};
+let previewPaper='daily';
+const originalPreview=preview;
+preview=function(mode){previewPaper=mode;return originalPreview(mode)};
+const button=document.querySelector('#preview button[onclick="window.print()"]');
+if(button)button.onclick=function(){printSpecial(previewPaper)};
+})();
 </script></body></html>
