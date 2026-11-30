@@ -190,8 +190,11 @@ if(button)button.onclick=function(){printSpecial(previewPaper)};
 })();
 </script><style id="weekly-print-center">
 @media print {
- body:has(#print .week-original) { margin:0!important; padding:0!important; position:relative!important; min-height:0!important; height:166mm!important; width:241mm!important; }
- body:has(#print .week-original) #preview { display:none!important; }
- #print:has(.week-original) { position:absolute!important; left:50%!important; top:50%!important; transform:translate(-50%,-50%)!important; margin:0!important; }
+ body:has(#print .week-original){margin:0!important;padding:0!important;width:100%!important;height:166mm!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;}
+ body:has(#print .week-original)>:not(#print){display:none!important;}
+ #print:has(.week-original){position:static!important;transform:none!important;zoom:1!important;width:212mm!important;max-width:100%!important;margin:auto!important;padding:0!important;flex:none!important;box-sizing:border-box!important;}
+ #print .week-original{width:100%!important;height:119mm!important;}
+ #print .week-original tr{height:calc(var(--rh, 5mm) * .75)!important;}
+ #print .week-original .pm{height:32mm!important;}
 }
 </style></body></html>
