@@ -216,7 +216,7 @@ printSpecial=function(mode){
  cell.style.setProperty('padding',detail?'2px':'0 1px','important');
  if(cell.matches('.vertical')){
  const label=cell.querySelector('.vertical-label');
- label.style.cssText='display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;height:'+(cell.rowSpan>1?88:35)+'mm;width:100%;line-height:1.2';
+ cell.style.setProperty('position','relative','important'); label.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;'; Array.from(label.children).forEach((ch,j,arr)=>{ch.style.cssText='position:absolute;left:50%;top:'+((j+0.5)*100/arr.length)+'%;transform:translate(-50%,-50%);font-size:11px;line-height:1;';});
  }
  });
  });
@@ -232,6 +232,6 @@ printSpecial=function(mode){
  win.addEventListener('afterprint',()=>frame.remove(),{once:true});
  win.focus();win.print();
 };
-const badge=document.querySelector('header small');if(badge)badge.textContent='印刷改訂99';
+const badge=document.querySelector('header small');if(badge)badge.textContent='印刷改訂100';
 })();
 </script></body></html>
