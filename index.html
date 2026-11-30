@@ -203,19 +203,19 @@ const previousPrint=printSpecial;
 printSpecial=function(mode){
  if(mode!=='weekly')return previousPrint(mode);
  prepare('weekly');
- const source=document.getElementById('print');
+ const source=document.getElementById('print').cloneNode(true); source.querySelectorAll('.vertical').forEach(cell=>{const chars=cell.textContent.replace(/\s/g,'');cell.innerHTML='<span class="vertical-label">'+Array.from(chars).map(c=>'<span>'+c+'</span>').join('')+'</span>'});
  const frame=document.createElement('iframe');
  frame.style.cssText='position:fixed;left:-10000px;top:0;width:970px;height:688px;border:0';
  document.body.appendChild(frame);
  const doc=frame.contentDocument;
  const styles=Array.from(document.querySelectorAll('style')).map(x=>x.outerHTML).join('');
  doc.open();
- doc.write('<!doctype html><html lang="ja"><head><meta charset="utf-8">'+styles+'<style>@page{size:257mm 182mm;margin:0} @media print{html,body{margin:0!important;padding:0!important;width:257mm!important;height:182mm!important} #print:has(.week-original){width:229mm!important;margin:0!important;position:absolute!important;left:20mm!important;top:7mm!important;zoom:1!important;transform:none!important} #print .week-original{height:160mm!important;width:100%!important} #print .week-original tr{height:auto!important} #print .week-original .am,#print .week-original .pm{height:45mm!important}}</style></head><body>'+source.outerHTML+'</body></html>');
+ doc.write('<!doctype html><html lang="ja"><head><meta charset="utf-8">'+styles+'<style>@page{size:257mm 182mm;margin:0} @media print{html,body{margin:0!important;padding:0!important;width:257mm!important;height:182mm!important} #print:has(.week-original){width:229mm!important;margin:0!important;position:absolute!important;left:20mm!important;top:7mm!important;zoom:1!important;transform:none!important} #print .week-original{height:160mm!important;width:100%!important} #print .week-original tr{height:var(--rh, 5mm)!important} #print .week-original td,#print .week-original th{vertical-align:middle!important;text-align:center!important;line-height:1.2!important;padding:1px 2px!important} #print .week-original td.workcell,#print .week-original td.geology{vertical-align:top!important;text-align:left!important} #print .week-original td.vertical{vertical-align:middle!important;text-align:center!important;white-space:normal!important} #print .vertical-label{display:inline-flex;flex-direction:column;align-items:center;gap:2mm;line-height:1.2} #print .vertical-label span{display:block} #print .week-original tr:nth-child(4),#print .week-original tr:nth-child(7){height:5mm!important} #print .week-original .am,#print .week-original .pm{height:45mm!important}}</style></head><body>'+source.outerHTML+'</body></html>');
  doc.close();
  const win=frame.contentWindow;
  win.addEventListener('afterprint',()=>frame.remove(),{once:true});
  win.focus();win.print();
 };
-const badge=document.querySelector('header small');if(badge)badge.textContent='印刷改訂96';
+const badge=document.querySelector('header small');if(badge)badge.textContent='印刷改訂97';
 })();
 </script></body></html>
