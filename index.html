@@ -204,6 +204,22 @@ printSpecial=function(mode){
  if(mode!=='weekly')return previousPrint(mode);
  prepare('weekly');
  const source=document.getElementById('print').cloneNode(true); source.querySelectorAll('.vertical').forEach(cell=>{const chars=cell.textContent.replace(/\s/g,'');cell.innerHTML='<span class="vertical-label">'+Array.from(chars).map(c=>'<span>'+c+'</span>').join('')+'</span>'});
+ const table=source.querySelector('.week-original');
+ const heights=[5,5,5,5,49,49,5,8,10,8,11];
+ Array.from(table.rows).forEach((row,index)=>{
+ row.style.setProperty('height',heights[index]+'mm','important');
+ Array.from(row.cells).forEach(cell=>{
+ const detail=cell.matches('.workcell,.geology');
+ cell.style.setProperty('vertical-align',detail?'top':'middle','important');
+ cell.style.setProperty('text-align',detail?'left':cell.matches('.unit')?'right':'center','important');
+ cell.style.setProperty('font-size',detail?'10px':'11px','important');
+ cell.style.setProperty('padding',detail?'2px':'0 1px','important');
+ if(cell.matches('.vertical')){
+ const label=cell.querySelector('.vertical-label');
+ label.style.cssText='display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;height:'+(cell.rowSpan>1?88:35)+'mm;width:100%;line-height:1.2';
+ }
+ });
+ });
  const frame=document.createElement('iframe');
  frame.style.cssText='position:fixed;left:-10000px;top:0;width:970px;height:688px;border:0';
  document.body.appendChild(frame);
@@ -216,6 +232,6 @@ printSpecial=function(mode){
  win.addEventListener('afterprint',()=>frame.remove(),{once:true});
  win.focus();win.print();
 };
-const badge=document.querySelector('header small');if(badge)badge.textContent='印刷改訂98';
+const badge=document.querySelector('header small');if(badge)badge.textContent='印刷改訂99';
 })();
 </script></body></html>
