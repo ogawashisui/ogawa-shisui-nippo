@@ -232,7 +232,7 @@ printSpecial=function(mode){
  win.addEventListener('afterprint',()=>frame.remove(),{once:true});
  win.focus();win.print();
 };
-const badge=document.createElement('div');badge.textContent='印刷改訂101';document.querySelector('header').appendChild(badge);
+const badge=document.createElement('div');badge.textContent='印刷改訂102';badge.style.cssText='position:fixed;bottom:2px;right:4px;z-index:99999;font-size:11px;background:#fff;color:#000;pointer-events:none';document.body.appendChild(badge);
 const oldPreview=preview;preview=function(mode){oldPreview(mode);document.querySelector('#preview').dataset.printMode=mode;};
 const pb=document.querySelector('#preview button:nth-of-type(2)');pb.onclick=function(){printSpecial(document.querySelector('#preview').dataset.printMode||'daily')};
 
