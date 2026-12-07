@@ -384,15 +384,30 @@ const home=document.getElementById('siteHome');if(!home)return;home.append(b);
 b.onclick=()=>{
 const current=parse(key);if(current!==null&&!Array.isArray(current)){alert('現在の日報データを読み込めません。変更していません。');return}
 const rows=current||[], candidates=[];
-for(const k of ['ogawa_before_cloud_restore','ogawa_drive_last_snapshot']){
-const v=parse(k);if(Array.isArray(v?.data?.[key]))candidates.push(...v.data[key]);}
-const seen=new Set(rows.map(identity)), ids=new Set(rows.map(d=>String(d.id))), additions=[];
-for(const d of candidates){if(!d||!d.project||!d.date||d.id==null||!target(hole(d))||seen.has(identity(d))||ids.has(String(d.id)))continue;
-const limit=/別孔/.test(hole(d))?7:27;if(d.depthEnd===''||d.depthEnd==null||!Number.isFinite(Number(d.depthEnd))||Number(d.depthEnd)>limit||Number(d.depthEnd)<0)continue;
-additions.push(d);seen.add(identity(d));ids.add(String(d.id));}
-if(!additions.length){alert('端末内のバックアップに追加できる対象日報がありません。現在のデータは変更していません。');return}
-if(!confirm('バックアップから対象の日報 '+additions.length+' 件を追加します。既存の日報は変更しません。よろしいですか？'))return;
-try{localStorage.setItem('ogawa_recovery_backup_'+Date.now(),JSON.stringify(rows));localStorage.setItem(key,JSON.stringify([...rows,...additions]));alert(additions.length+' 件を復旧しました。');location.reload()}catch(e){alert('復旧できませんでした：'+e.message)}
+for(const k of Object.keys(localStorage)){
+if(k===key||/tamura|new_format/i.test(k))continue;
+if(!/backup|snapshot|restore|recovery/i.test(k))continue;
+const v=parse(k);const a=v?.data?.[key]||v?.reports||(k.startsWith('ogawa_recovery_backup_')?v:null);
+if(Array.isArray(a))candidates.push(...a);}
+const norm=h=>String(h||'').trim().replace(/\s/g,'').replace(/（/g,'(').replace(/）/g,')');
+const match=(a,b)=>a.project===b.project&&norm(hole(a))===norm(hole(b))&&String(a.date)===String(b.date);
+const meaningful=v=>v!==null&&v!==undefined&&String(v).trim()!=='';
+const populated=v=>Array.isArray(v)&&v.some(x=>x&&Object.values(x).some(meaningful));
+const usable=d=>d&&d.project&&d.date&&d.id!=null&&target(hole(d))&&(!meaningful(d.depthEnd)||(Number.isFinite(Number(d.depthEnd))&&Number(d.depthEnd)<= (/別孔/.test(hole(d))?7:27)));
+let restored=0;const next=rows.map(d=>{
+if(!target(hole(d)))return d;
+const matches=candidates.filter(x=>usable(x)&&match(x,d)&&String(x.id)===String(d.id));
+if(!matches.length)return d;
+let n={...d};for(const old of matches){
+for(const k of ['runs','sptRecords','depthStart','depthEnd','layer','color','layerFrom','layerTo','amWork','pmWork','work','remarks','waterBefore','waterAfter','cpBefore','cpAfter']){
+if(k==='runs'){if(!populated(n.runs)&&populated(old.runs))n.runs=old.runs;}
+else if(k==='sptRecords'){let a=[],b=[];try{a=JSON.parse(n[k]||'[]');b=JSON.parse(old[k]||'[]')}catch(e){}if(!populated(a)&&populated(b))n[k]=old[k];}
+else if(!meaningful(n[k])&&meaningful(old[k]))n[k]=old[k];}}
+if(JSON.stringify(n)!==JSON.stringify(d))restored++;return n;});
+let added=0;for(const d of candidates){if(!usable(d)||next.some(x=>String(x.id)===String(d.id)||match(x,d)))continue;next.push(d);added++;}
+if(!restored&&!added){alert('端末内のバックアップに復旧可能な記録がありません。現在のデータは変更していません。');return}
+if(!confirm('欠落項目を補完する日報 '+restored+' 件、追加する日報 '+added+' 件。既存の入力済み項目は保持します。復旧しますか？'))return;
+try{localStorage.setItem('ogawa_recovery_backup_'+Date.now(),JSON.stringify(rows));localStorage.setItem(key,JSON.stringify(next));alert('補完 '+restored+' 件、追加 '+added+' 件を復旧しました。');location.reload()}catch(e){alert('復旧できませんでした：'+e.message)}
 };
 })();
 </script></body></html>
