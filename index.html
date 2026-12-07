@@ -359,4 +359,18 @@ const tests=(t['標準貫入試験']||[]).filter(v=>valid(v['深度'])).map(v=>(
 const key=x=>JSON.stringify([x.project,x.hole||x.site||'',x.date]);const map=new Map();mapped.forEach(x=>{if(!map.has(key(x)))map.set(key(x),x)});return [...all().filter(x=>!map.has(key(x))),...map.values()];
 }
 (function(){const b=document.createElement('button');b.type='button';b.textContent='田村日報から週報を表示';document.getElementById('nnPrint').after(b);b.onclick=()=>{const get=k=>document.querySelector('#nnFields [data-field="'+k+'"]')?.value||'';const p=get('業務名'),date=get('作業日');if(!p||!date){alert('業務名と作業日を入力してください');return}document.getElementById('project').value=p;document.getElementById('site').value=get('業務場所');document.getElementById('hole').value=get('孔番');document.getElementById('weekDate').value=date;document.getElementById('weeklyLeader').value=get('試錐責任者');document.getElementById('newNippo').hidden=true;previewWeek();};})();
-</script><script>(function(){const b=document.createElement('button');b.type='button';b.textContent='田村日報から柱状図を表示';document.getElementById('nnPrint').after(b);b.onclick=()=>{const get=k=>document.querySelector('#nnFields [data-field="'+k+'"]')?.value||'';if(!get('業務名')||!get('孔番')){alert('業務名と孔番を入力してください');return}document.getElementById('project').value=get('業務名');document.getElementById('site').value=get('業務場所');document.getElementById('hole').value=get('孔番');document.getElementById('newNippo').hidden=true;document.getElementById('a3ColumnOpen').click();};})();</script></body></html>
+</script><script>(function(){const b=document.createElement('button');b.type='button';b.textContent='田村日報から柱状図を表示';document.getElementById('nnPrint').after(b);b.onclick=()=>{const get=k=>document.querySelector('#nnFields [data-field="'+k+'"]')?.value||'';if(!get('業務名')||!get('孔番')){alert('業務名と孔番を入力してください');return}document.getElementById('project').value=get('業務名');document.getElementById('site').value=get('業務場所');document.getElementById('hole').value=get('孔番');document.getElementById('newNippo').hidden=true;document.getElementById('a3ColumnOpen').click();};})();</script><script>
+(function(){
+const root=document.getElementById('siteHome'),list=document.getElementById('siteList');
+function refreshTamuraList(){
+let raw=[];try{raw=JSON.parse(localStorage.getItem('ogawa_new_format_reports_v1')||'[]')}catch(e){}
+root.querySelector('#tamuraSavedList')?.remove();
+const groups=new Map();for(const r of raw){const f=r.fields||{};if(!f['業務名'])continue;const k=JSON.stringify([f['業務名'],f['孔番']||'孔番未設定']);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+const panel=document.createElement('section');panel.id='tamuraSavedList';const title=document.createElement('h2');title.textContent='田村日報・保存済み現場';panel.append(title);
+for(const [k,rs] of groups){const [p,h]=JSON.parse(k);rs.sort((a,b)=>String(b.fields['作業日']).localeCompare(String(a.fields['作業日'])));const b=document.createElement('button');b.className='sitecard';b.textContent=p+' / '+h+'　日報'+rs.length+'日分';b.onclick=()=>{document.getElementById('newNippoOpen').click();const sel=document.getElementById('nnHistory');sel.value=String(rs[0].id);sel.dispatchEvent(new Event('change'));};panel.append(b)}
+if(!groups.size){const p=document.createElement('p');p.textContent='この端末に保存された田村日報はありません。';panel.append(p)}
+list.after(panel);
+}
+refreshTamuraList();document.getElementById('nnClose').addEventListener('click',refreshTamuraList);document.getElementById('nnSave').addEventListener('click',refreshTamuraList);document.getElementById('nnDelete').addEventListener('click',refreshTamuraList);
+})();
+</script></body></html>
