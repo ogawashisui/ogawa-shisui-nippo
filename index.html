@@ -410,4 +410,27 @@ if(!confirm('欠落項目を補完する日報 '+restored+' 件、追加する�
 try{localStorage.setItem('ogawa_recovery_backup_'+Date.now(),JSON.stringify(rows));localStorage.setItem(key,JSON.stringify(next));alert('補完 '+restored+' 件、追加 '+added+' 件を復旧しました。');location.reload()}catch(e){alert('復旧できませんでした：'+e.message)}
 };
 })();
+</script><script>
+(function(){
+const b=document.createElement('button');b.type='button';b.className='sitecard';b.textContent='本孔 11/26・11/27 日報復元（27m）';document.getElementById('siteHome').append(b);
+b.onclick=()=>{
+try{
+const key='ogawa_reports',rows=JSON.parse(localStorage.getItem(key)||'[]');
+if(!Array.isArray(rows))throw Error('保存形式が不正です');
+const base=rows.filter(d=>String(d.hole||d.site||'').trim()==='R08B-MT02N'&&d.date==='2026-11-24'&&Number(d.depthEnd)===5);
+if(base.length!==1){alert('本孔11/24の5m記録を一意に確認できません。変更していません。');return}
+const ref=base[0],specs=[['2026-11-26',5,[6.60,8.45,9.25,10,11.45,13.60,15.20,15.45,17.20,18,20],'16:30'],['2026-11-27',20,[22.20,22.60,23.90,27],'14:50']];
+const next=rows.slice();let count=0;
+for(const [date,start,ends,endTime] of specs){
+if(rows.some(d=>d.project===ref.project&&String(d.hole||d.site||'').trim()==='R08B-MT02N'&&d.date===date))continue;
+const runs=ends.map((to,i)=>({from:(i?ends[i-1]:start).toFixed(2),to:to.toFixed(2)}));
+const d={};for(const k of ['project','site','hole','person','assistantName','machine','pump','engine','kind'])d[k]=ref[k]??'';
+Object.assign(d,{id:Date.now()+count,date,depthStart:start.toFixed(2),depthEnd:ends.at(-1).toFixed(2),advance:(ends.at(-1)-start).toFixed(2),startTime:'08:30',endTime,runs});
+next.push(d);count++;}
+if(!count){alert('対象日報は登録済みです。変更していません。');return}
+if(!confirm('画像で確認した深度・作業時刻のみ '+count+' 日分を復元します。地層名・打撃回数等の未確認項目は空欄です。'))return;
+localStorage.setItem('ogawa_recovery_backup_'+Date.now(),JSON.stringify(rows));localStorage.setItem(key,JSON.stringify(next));alert(count+' 日分の深度記録を復元しました。');location.reload();
+}catch(e){alert('復元失敗：'+e.message)}
+};
+})();
 </script></body></html>
